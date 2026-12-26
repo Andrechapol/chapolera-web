@@ -1,4 +1,4 @@
-/* ChapoleraTours Website-Bausteine 1.0.0 */
+/* ChapoleraTours Website-Bausteine 1.0.1 */
 (function () {
   'use strict';
   if (window.CT && window.CT.loaded) return;
@@ -295,6 +295,10 @@
     '@media(max-width:767px){.ct-mix .j-module:has(.ct-einl-voll)+.j-header+.j-text p{text-align:left!important}.ct-mix .j-module:has(.ct-einl-voll)+.j-header+.j-text h2{font-size:20px!important}}',
     '.ct-akk-hinweis{font-size:13px;color:var(--ct-grau);border:1px dashed var(--ct-linie);border-radius:7px;padding:8px 12px}',
     '.ct-mix .jtpl-main{overflow:visible;overflow:clip;display:flow-root}',
+    '.ct-mix .jtpl-section-main,.ct-mix .jtpl-footer__inner,.ct-mix .jtpl-section-aside__inner{max-width:1200px!important}',
+    '.ct-mix .cc-FloatingButtonBarContainer{display:none!important}',
+    '.ct-mix .ct-bc .j-nav-variant-breadcrumb{display:block!important}',
+    '@media(max-width:767px){.ct-mix:has([data-ct=anfrage-leiste]) .Mail{display:none!important}}',
     '.ct-mix .j-module:has(>[data-ct=sprungnavi]),.ct-mix .j-htmlCode:has([data-ct=sprungnavi]){position:sticky;top:var(--ct-kopf,0px);z-index:50;margin-top:28px;padding-top:0!important;padding-bottom:0!important}',
     '@media(max-width:767px){.ct-mix .j-htmlCode:has([data-ct=sprungnavi]){margin-top:20px}}',
     '.ct-sprung{display:flex;gap:4px 30px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:var(--ct-flaeche);border-bottom:1px solid var(--ct-linie);margin:0;padding:0 2px;transition:box-shadow .3s}.ct-sprung::-webkit-scrollbar{display:none}',
