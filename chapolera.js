@@ -1,4 +1,4 @@
-/* ChapoleraTours Website-Bausteine 1.0.1 */
+/* ChapoleraTours Website-Bausteine 1.0.2 */
 (function () {
   'use strict';
   if (window.CT && window.CT.loaded) return;
@@ -134,8 +134,8 @@
     '.ct-akk details[open] summary:after{transform:rotate(45deg)}',
     '.ct-akk .ct-akk-inhalt{padding:0 0 22px;font-size:17px;max-width:760px}',
     '.ct-akk ul{margin:0 0 12px;padding-left:20px}.ct-akk li{margin:4px 0}',
-    '.ct-leiste{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--ct-weiss);border-top:1px solid var(--ct-linie);box-shadow:0 -6px 20px rgba(58,58,51,.08);padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:16px;transform:translateY(110%);transition:transform .3s}',
-    '.ct-leiste.zeigen{transform:none}',
+    '.ct-leiste{position:fixed;left:0;right:0;bottom:0;z-index:900;background:var(--ct-weiss);border-top:1px solid var(--ct-linie);box-shadow:0 -6px 20px rgba(58,58,51,.08);padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:16px;transform:translateY(110%);visibility:hidden;transition:transform .3s,visibility 0s .3s}',
+    '.ct-leiste.zeigen{transform:none;visibility:visible;transition:transform .3s}',
     '.ct-leiste .ct-l-txt{font-size:14px;line-height:1.3;color:var(--ct-grau)}.ct-leiste .ct-l-txt b{display:block;color:var(--ct-text);font-size:16px}',
     '@media(min-width:768px){.ct-leiste{left:auto;right:24px;bottom:24px;border:1px solid var(--ct-linie);border-radius:14px;padding:12px 14px 12px 20px;min-width:380px}}',
     '.ct-lb{position:fixed;inset:0;z-index:10000;background:rgba(20,20,16,.92);display:none;align-items:center;justify-content:center;flex-direction:column;padding:56px 16px 24px}',
@@ -1265,10 +1265,18 @@
     bar.innerHTML = '<div class="ct-l-txt"><b>' + esc(C._leisteTitel || '') + '</b>' + esc(C._leistePreis || '') + '</div><a class="ct-btn ct-btn-p" tabindex="-1" href="' + esc(C._leisteUrl || txt(D, 'anfrage-url')) + '">Anfragen</a>';
     document.body.appendChild(bar);
     var box = document.querySelector('.ct-preisbox .ct-btn'), ende = document.querySelector('.ct-abschluss, .ct-cta-ende');
-    if (!('IntersectionObserver' in window) || !box) return;
-    var sicht = { box: true, ende: false };
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.target === box) sicht.box = e.isIntersecting || e.boundingClientRect.top > 0; else sicht.ende = e.isIntersecting; }); var z = !sicht.box && !sicht.ende; bar.classList.toggle('zeigen', z); bar.setAttribute('aria-hidden', String(!z)); bar.querySelector('a').tabIndex = z ? 0 : -1; var h = document.querySelector('.ct-hoch'); if (h) h.classList.toggle('hoch', z); });
-    io.observe(box); if (ende) io.observe(ende);
+    if (!box) return;
+    var wartet = false, stand = null;
+    var pruefe = function () {
+      wartet = false;
+      var b = box.getBoundingClientRect(), a = ende && ende.getBoundingClientRect();
+      var z = b.bottom <= 0 && !(a && a.top < window.innerHeight && a.bottom > 0);
+      if (z === stand) return; stand = z;
+      bar.classList.toggle('zeigen', z); bar.setAttribute('aria-hidden', String(!z)); bar.querySelector('a').tabIndex = z ? 0 : -1;
+      var h = document.querySelector('.ct-hoch'); if (h) h.classList.toggle('hoch', z);
+    };
+    var melde = function () { if (!wartet) { wartet = true; requestAnimationFrame(pruefe); } };
+    window.addEventListener('scroll', melde, { passive: true }); window.addEventListener('resize', melde); window.addEventListener('pageshow', melde); melde();
   };
 
   function istEditor() { return !!document.querySelector('.cc-m-all') || /cmsEdit=1/.test(location.search); }
@@ -1584,9 +1592,17 @@
     document.body.appendChild(b);
     window.addEventListener('scroll', function () { b.classList.toggle('zeigen', window.pageYOffset > 600); }, { passive: true });
   }
+  function neueTabs() {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || a.target || !a.closest('#content_area, .ct') || a.pathname === location.pathname) return;
+      var uk = /^\/unterkuenfte\/./.test(a.pathname) && !/^\/unterkuenfte\//.test(location.pathname);
+      if (uk || /^\/reiseanfrage(\/|$)/.test(a.pathname) || a.closest('[data-ct="passt-zu"]')) { a.target = '_blank'; a.rel = 'noopener'; }
+    }, true);
+  }
   function start() {
     if (!document.querySelector('.ct-seite, [data-ct]')) return;
-    injectCSS(); seitenKlassen(); hochKnopf();
+    injectCSS(); seitenKlassen(); hochKnopf(); neueTabs();
     var lokal = window.CT_DATA, cache = ladeCache();
     if (lokal) { rendere(lokal); return; }
     if (cache) rendere(cache.d);
